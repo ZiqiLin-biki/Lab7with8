@@ -39,12 +39,69 @@ function toggleTheme() {
 themeBtn.addEventListener("click", toggleTheme);
 
 // PART C: CARDS FROM THE ARRAY
-// - priceLabel(price): "Free" if 0, "Under $5" if less than 5, else "$" + price.
-// - cardHTML(item): returns the HTML for one card
-//   (col-12 md:col-6 lg:col-4, card h-100, card-body).
-//   It shows title, category, priceLabel(price) and a Save button with
-//   class "save-btn", a data-id, and aria-pressed="false".
-// - Draw the cards into #tourList with map and join.
-// - Save buttons toggle is-saved, the text Save / Saved and aria-pressed.
-//   #savedCount always shows how many items are saved.
+const tourList = document.querySelector("#tourList");
+const savedCount = document.querySelector("#savedCount");
+const count = document.querySelector("#count");
 
+savedCount.parentElement.setAttribute("role", "status");
+savedCount.parentElement.setAttribute("aria-live", "polite");
+savedCount.parentElement.setAttribute("aria-atomic", "true");
+
+function priceLabel(price) {
+    if (price === 0) {
+        return "Free";
+    } else if (price < 5) {
+        return "Under $5";
+    } else {
+        return `$${price}`;
+    }
+}
+
+function cardHTML(item) {
+    return `
+        <div class="col-12 md:col-6 lg:col-4">
+            <article class="card h-100">
+                <div class="card-body">
+                    <h2 class="card-title">${item.title}</h2>
+                    <p class="card-text">${item.category}</p>
+                    <p class="card-text">${priceLabel(item.price)}</p>
+                    <button
+                        type="button"
+                        class="btn-solid theme-primary save-btn"
+                        data-id="${item.id}"
+                        aria-pressed="false">
+                        Save
+                    </button>
+                </div>
+            </article>
+        </div>
+    `;
+}
+
+tourList.innerHTML = items.map(cardHTML).join("");
+count.textContent = `${items.length} menu items available.`;
+savedCount.textContent = "0";
+
+function toggleSave(event) {
+    const button = event.target.closest(".save-btn");
+
+    if (!button) {
+        return;
+    }
+
+    const card = button.closest(".card");
+    card.classList.toggle("is-saved");
+
+    if (card.classList.contains("is-saved")) {
+        button.textContent = "Saved";
+        button.setAttribute("aria-pressed", "true");
+    } else {
+        button.textContent = "Save";
+        button.setAttribute("aria-pressed", "false");
+    }
+
+    const savedCards = tourList.querySelectorAll(".is-saved");
+    savedCount.textContent = savedCards.length;
+}
+
+tourList.addEventListener("click", toggleSave);
