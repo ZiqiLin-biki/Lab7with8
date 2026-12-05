@@ -13,7 +13,7 @@ function show(text) {
 show("Warm-up page is working");
 
 // Task 1: Variables
-
+111
 
 // Task 2: Function and if (ticketLabel)
 
