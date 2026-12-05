@@ -105,3 +105,41 @@ function toggleSave(event) {
 }
 
 tourList.addEventListener("click", toggleSave);
+
+const filters = document.querySelector("#filters");
+
+function filterItems(event) {
+    const button = event.target.closest(".filter-btn");
+    if (!button) return;
+
+    const category = button.dataset.category;
+    const cards = tourList.querySelectorAll(".card");
+    let visibleCount = 0;
+
+    for (const card of cards) {
+        const saveButton = card.querySelector(".save-btn");
+        const item = items.find(function (item) {
+            return String(item.id) === saveButton.dataset.id;
+        });
+
+        const showCard = category === "All" || item.category === category;
+
+        card.parentElement.classList.toggle("d-none", !showCard);
+
+        if (showCard) {
+            visibleCount = visibleCount + 1;
+        }
+    }
+
+    const buttons = filters.querySelectorAll(".filter-btn");
+
+    for (const filterButton of buttons) {
+        const active = filterButton === button;
+        filterButton.classList.toggle("is-active", active);
+        filterButton.setAttribute("aria-pressed", String(active));
+    }
+
+    count.textContent = `${visibleCount} menu items available.`;
+}
+
+filters.addEventListener("click", filterItems);
